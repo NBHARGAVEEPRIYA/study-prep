@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Engineer — 90 Day Build Log</title>
+<style>
+  :root{
+    --bg:#0A0C10;
+    --panel:#12151C;
+    --panel-2:#181C25;
+    --border:#232838;
+    --text:#E7EAF0;
+    --text-dim:#838EA3;
+    --text-faint:#4E5568;
+    --p0:#8B93A7;
+    --p1:#4C8DFF;
+    --p1-dim:#4C8DFF33;
+    --p2:#A78BFA;
+    --p2-dim:#A78BFA33;
+    --p3:#34D399;
+    --p3-dim:#34D39933;
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans); -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  a{color:inherit;}
+
+  /* ---- header / pipeline ---- */
+  .head{
+    padding:28px 20px 18px; border-bottom:1px solid var(--border);
+    position:sticky; top:0; background:rgba(10,12,16,0.95); backdrop-filter:blur(6px); z-index:10;
+  }
+  .head-top{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; max-width:900px; margin:0 auto;}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.12em; color:var(--text-faint); text-transform:uppercase;}
+  h1{font-family:var(--mono); font-size:20px; margin:4px 0 0; font-weight:600; letter-spacing:-0.01em;}
+  .overall{font-family:var(--mono); font-size:13px; color:var(--text-dim);}
+  .overall b{color:var(--text);}
+
+  .pipeline{max-width:900px; margin:16px auto 0; display:flex; gap:6px;}
+  .seg{flex:1; height:8px; border-radius:2px; background:var(--panel-2); overflow:hidden; position:relative; border:1px solid var(--border);}
+  .seg-fill{height:100%; border-radius:1px; transition:width .3s ease;}
+  .seg1 .seg-fill{background:var(--p1);}
+  .seg2 .seg-fill{background:var(--p2);}
+  .seg3 .seg-fill{background:var(--p3);}
+  .seg-labels{max-width:900px; margin:6px auto 0; display:flex; gap:6px; font-family:var(--mono); font-size:10.5px; color:var(--text-faint);}
+  .seg-labels > div{flex:1; text-align:left;}
+
+  .tabs{max-width:900px; margin:18px auto 0; display:flex; gap:8px; flex-wrap:wrap;}
+  .tab{
+    font-family:var(--mono); font-size:12px; padding:7px 12px; border-radius:6px;
+    border:1px solid var(--border); background:var(--panel); color:var(--text-dim); cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab.active{color:var(--text); border-color:var(--tab-c,var(--text-faint)); background:var(--panel-2);}
+  .tab:hover{color:var(--text);}
+
+  /* ---- body ---- */
+  .wrap{max-width:900px; margin:0 auto; padding:22px 20px 0;}
+  .week-block{margin-bottom:26px;}
+  .week-head{
+    font-family:var(--mono); font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em;
+    display:flex; align-items:center; gap:10px; margin-bottom:8px; padding-left:2px;
+  }
+  .week-head .dash{flex:1; height:1px; background:var(--border);}
+
+  details.day{
+    border:1px solid var(--border); border-left:3px solid var(--phase-c);
+    background:var(--panel); border-radius:6px; margin-bottom:7px; overflow:hidden;
+  }
+  details.day[open]{background:var(--panel-2);}
+  details.day.done{opacity:.5;}
+  summary.day-sum{
+    list-style:none; cursor:pointer; padding:11px 14px; display:flex; align-items:center; gap:12px;
+  }
+  summary.day-sum::-webkit-details-marker{display:none;}
+  .chk{
+    width:16px; height:16px; flex:none; border-radius:3px; border:1.5px solid var(--text-faint);
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:10px;
+    color:transparent; cursor:pointer;
+  }
+  .chk.checked{background:var(--phase-c); border-color:var(--phase-c); color:#0A0C10;}
+  .day-tag{font-family:var(--mono); font-size:11px; color:var(--phase-c); flex:none; width:34px;}
+  .day-title{font-size:13.5px; flex:1; min-width:0;}
+  .day.done .day-title{text-decoration:line-through; color:var(--text-dim);}
+  .caret{font-family:var(--mono); font-size:11px; color:var(--text-faint); transition:transform .15s ease;}
+  details.day[open] .caret{transform:rotate(90deg);}
+
+  .day-body{padding:0 14px 16px 62px; display:flex; flex-direction:column; gap:10px;}
+  .block-label{font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin-bottom:3px;}
+  .action-text{font-size:13.5px; line-height:1.55; color:var(--text);}
+  .vid-link{
+    display:inline-flex; align-items:center; gap:7px; font-family:var(--mono); font-size:12px;
+    color:var(--phase-c); text-decoration:none; border:1px solid var(--border); padding:6px 10px;
+    border-radius:5px; width:fit-content; background:var(--bg);
+  }
+  .vid-link:hover{border-color:var(--phase-c);}
+
+  .milestone{border-left-width:4px;}
+  .milestone .day-title{font-weight:600;}
+
+  footer{max-width:900px; margin:30px auto 0; padding:0 20px; font-family:var(--mono); font-size:11px; color:var(--text-faint); line-height:1.6;}
+
+  .banner{
+    font-family:var(--mono); font-size:12px; padding:10px 14px; border-radius:6px; margin-bottom:16px;
+    border:1px solid #B5842933; background:#B5842911; color:#D8A959;
+  }
+  .banner.ok{border-color:#34D39933; background:#34D39911; color:#34D399;}
+
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div class="head-top">
+    <div>
+      <div class="eyebrow">build log · 93 days</div>
+      <h1>AI Engineer Roadmap</h1>
+    </div>
+    <div class="overall"><b id="doneCount">0</b>/<span id="totalCount">90</span> days shipped</div>
+  </div>
+  <div class="pipeline">
+    <div class="seg seg1"><div class="seg-fill" id="fill1" style="width:0%"></div></div>
+    <div class="seg seg2"><div class="seg-fill" id="fill2" style="width:0%"></div></div>
+    <div class="seg seg3"><div class="seg-fill" id="fill3" style="width:0%"></div></div>
+  </div>
+  <div class="seg-labels">
+    <div style="color:var(--p1)">Phase 1 · Backend Systems (1–30)</div>
+    <div style="color:var(--p2)">Phase 2 · RAG & LLM APIs (31–60)</div>
+    <div style="color:var(--p3)">Phase 3 · Agents & MLOps (61–90)</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="wrap" id="syncBanner" style="display:none;"></div>
+<div class="wrap" id="content"></div>
+
+<footer>
+  Tap a day to expand it — check it off once you've built the thing, not just watched the video.<br>
+  Videos link to a YouTube search for that topic, not one fixed video — pick whichever explanation clicks for you.<br>
+  Progress syncs to Supabase if configured below; otherwise it's saved to this browser only.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ── SUPABASE CONFIG ──────────────────────────────────────────────
+// Paste your project values here. Get them from:
+// Supabase dashboard → Project Settings → API
+const SUPABASE_URL = "https://hmxtgmgyvuiisrvggkvv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_tU_E0qRbsbJbYzLnTKIxyw_WcL_ReGH";
+// ─────────────────────────────────────────────────────────────────
+
+const USE_SUPABASE = SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+const sb = USE_SUPABASE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const LOCAL_KEY = "ai-eng-roadmap-progress";
+
+const PHASES = {
+  1: {name:"Phase 1", color:"var(--p1)", key:"p1"},
+  2: {name:"Phase 2", color:"var(--p2)", key:"p2"},
+  3: {name:"Phase 3", color:"var(--p3)", key:"p3"},
+};
+
+const DAYS = [
+// Prep — revision before Week 1
+{d:"P1",w:0,p:0,t:"Revision — variables, data types, operators, strings",a:"Write a script using every core type (int, float, str, bool, list, tuple, dict, set) and practice string formatting with f-strings.",q:"Python basics variables data types tutorial"},
+{d:"P2",w:0,p:0,t:"Revision — control flow & comprehensions",a:"Rewrite 3 old for-loops as list/dict comprehensions, and practice nested if/else logic on a small dataset.",q:"Python control flow list comprehensions tutorial"},
+{d:"P3",w:0,p:0,t:"Revision — functions, scope & basic file handling",a:"Write functions using *args/**kwargs and default parameters, then read and write a plain text file with open().",q:"Python functions args kwargs file handling tutorial"},
+// Phase 1 — Week 1
+{d:1,w:1,p:1,t:"OOP — classes, inheritance, magic methods",a:"Rewrite one of your old scripts using classes instead of loose functions. Implement __init__ and __str__.",q:"Python OOP classes inheritance magic methods tutorial"},
+{d:2,w:1,p:1,t:"Type hinting — List, Dict, Optional, Union",a:"Add type hints to every function in yesterday's script and run mypy on it.",q:"Python type hints typing module tutorial"},
+{d:3,w:1,p:1,t:"Closures & decorators",a:"Write a @timer and a @logger decorator from scratch and apply them to two functions.",q:"Python decorators closures tutorial"},
+{d:4,w:1,p:1,t:"Async programming — async/await, asyncio.gather",a:"Convert a synchronous script that makes 3 API-style calls into an async version using asyncio.gather.",q:"Python asyncio async await tutorial"},
+{d:5,w:1,p:1,t:"Regex & nested JSON parsing",a:"Extract emails and phone numbers from messy text using re, then parse a 3-level nested JSON file.",q:"Python regex tutorial nested JSON parsing"},
+{d:6,w:1,p:1,t:"Custom exceptions & logging",a:"Create a custom AIException class and replace every print() in your code with proper logging.",q:"Python custom exceptions logging tutorial"},
+{d:7,w:1,p:1,t:"Dev environment & Git workflow",a:"Set up VS Code, create a venv, initialize a Git repo, and practice commit → branch → PR on a dummy project.",q:"VS Code Python venv Git workflow tutorial"},
+// Week 2
+{d:8,w:2,p:1,t:"Pydantic v2 — BaseModel schemas",a:"Model a 'User' and a 'Product' as Pydantic schemas with required and optional fields.",q:"Pydantic v2 BaseModel tutorial"},
+{d:9,w:2,p:1,t:"Advanced Pydantic — validators, aliases, serialization",a:"Add a custom field validator (e.g. email format) and a field alias to yesterday's schemas.",q:"Pydantic field validators aliases tutorial"},
+{d:10,w:2,p:1,t:"Environment config with pydantic-settings",a:"Move any hardcoded API keys into a .env file and load them with pydantic-settings.",q:"pydantic settings env variables tutorial"},
+{d:11,w:2,p:1,t:"File I/O — JSON, CSV, TXT",a:"Write a script that reads a CSV, filters rows, and exports the result as JSON.",q:"Python read write CSV JSON files tutorial"},
+{d:12,w:2,p:1,t:"Unit testing with pytest",a:"Write pytest tests for the CSV→JSON script from yesterday, covering at least 3 cases.",q:"pytest tutorial for beginners"},
+{d:13,w:2,p:1,t:"Test fixtures & mocking",a:"Add a pytest fixture and use pytest-mock to fake an external API call in your tests.",q:"pytest fixtures mocking tutorial"},
+{d:14,w:2,p:1,t:"Review & refactor",a:"Take your messiest old script and rewrite it clean: typed, OOP, tested.",q:"Python code refactoring best practices"},
+// Week 3
+{d:15,w:3,p:1,t:"REST APIs & installing FastAPI",a:"Install FastAPI, run the hello-world example, and open the auto-generated docs at /docs.",q:"FastAPI tutorial for beginners"},
+{d:16,w:3,p:1,t:"Path, query & body parameters",a:"Build 3 endpoints: one with a path param, one with a query param, one accepting a Pydantic body.",q:"FastAPI path query body parameters"},
+{d:17,w:3,p:1,t:"Status codes, exceptions, APIRouter",a:"Split your endpoints into a separate router file and add custom HTTPException responses.",q:"FastAPI APIRouter HTTPException tutorial"},
+{d:18,w:3,p:1,t:"Dependency injection with Depends",a:"Create a shared dependency (e.g. a fake DB connection) and inject it into two endpoints.",q:"FastAPI dependency injection Depends tutorial"},
+{d:19,w:3,p:1,t:"CORS middleware",a:"Add CORS middleware to your API and test it by calling it from a simple HTML page.",q:"FastAPI CORS middleware tutorial"},
+{d:20,w:3,p:1,t:"Background tasks",a:"Add a background task that logs a message 5 seconds after a request finishes.",q:"FastAPI background tasks tutorial"},
+{d:21,w:3,p:1,t:"Testing with Swagger UI",a:"Exercise every endpoint you've built so far directly from Swagger UI and fix any bugs you find.",q:"FastAPI Swagger UI testing tutorial"},
+// Week 4
+{d:22,w:4,p:1,t:"SQL fundamentals",a:"Write 5 SQL queries against a sample database: SELECT, WHERE, JOIN, GROUP BY, ORDER BY.",q:"SQL basics tutorial for beginners"},
+{d:23,w:4,p:1,t:"SQLAlchemy async + Postgres",a:"Connect FastAPI to a Postgres database using async SQLAlchemy and query one table.",q:"SQLAlchemy async Postgres FastAPI tutorial"},
+{d:24,w:4,p:1,t:"Database migrations with Alembic",a:"Set up Alembic and create your first migration for a new table.",q:"Alembic migrations tutorial"},
+{d:25,w:4,p:1,t:"Auth — password hashing & JWT",a:"Add signup/login endpoints that hash passwords and issue JWT access tokens.",q:"FastAPI JWT authentication tutorial"},
+{d:26,w:4,p:1,t:"Containers & Linux basics",a:"Read Docker's core concepts, then write in your own words how a container differs from a VM.",q:"Docker containers explained for beginners"},
+{d:27,w:4,p:1,t:"Writing a Dockerfile",a:"Write a multi-stage Dockerfile for your FastAPI app and build the image.",q:"Dockerfile Python FastAPI tutorial"},
+{d:28,w:4,p:1,t:"docker-compose",a:"Write a docker-compose.yml that runs your API and Postgres together, then bring it up with one command.",q:"docker compose FastAPI Postgres tutorial"},
+{d:29,w:4,p:1,t:"Review & refactor",a:"Clean up all your FastAPI boilerplate, database connections, and Docker files from this month.",q:"FastAPI project structure best practices"},
+{d:30,w:4,p:1,milestone:true,t:"Milestone 1 — Task Management API",a:"Build and ship a containerized Task Management API with JWT auth, Postgres, background alerts, and tests. Push it to GitHub.",q:"build task management API FastAPI project"},
+
+// Phase 2 — Week 5
+{d:31,w:5,p:2,t:"LLM foundations — tokens, attention, context, temperature",a:"Watch a full LLM fundamentals explainer and write a 5-sentence summary in your own words.",q:"Andrej Karpathy intro to large language models"},
+{d:32,w:5,p:2,t:"OpenAI/Anthropic SDK basics",a:"Send your first 3 API calls to an LLM using the official Python SDK, varying the temperature.",q:"OpenAI Python SDK chat completion tutorial"},
+{d:33,w:5,p:2,t:"Running local models with Ollama",a:"Install Ollama, pull Llama 3, and run it locally from a Python script.",q:"Ollama Llama 3 local setup tutorial"},
+{d:34,w:5,p:2,t:"Prompt engineering — few-shot & chain-of-thought",a:"Rewrite one prompt three ways: zero-shot, few-shot, chain-of-thought — compare the outputs.",q:"prompt engineering chain of thought few-shot tutorial"},
+{d:35,w:5,p:2,t:"Structured outputs with Pydantic",a:"Force an LLM call to return valid JSON matching a Pydantic schema every time.",q:"structured outputs LLM Pydantic tutorial"},
+{d:36,w:5,p:2,t:"Streaming responses",a:"Stream tokens from an LLM call into your terminal using an async generator.",q:"streaming LLM responses Python asyncio tutorial"},
+{d:37,w:5,p:2,t:"Retry logic & rate limits",a:"Add exponential backoff retry logic around your API calls to survive a rate-limit error.",q:"exponential backoff retry API Python tutorial"},
+// Week 6
+{d:38,w:6,p:2,t:"Vector math — cosine similarity",a:"Compute cosine similarity between 3 sentences by hand in numpy before using a library.",q:"cosine similarity vectors explained"},
+{d:39,w:6,p:2,t:"Generating embeddings",a:"Generate embeddings for 10 sample sentences and print their vector dimensions.",q:"text embeddings tutorial OpenAI"},
+{d:40,w:6,p:2,t:"Extracting text from PDFs",a:"Extract text and tables from a multi-column PDF using a Python library.",q:"extract text from PDF Python tutorial"},
+{d:41,w:6,p:2,t:"Chunking strategies",a:"Chunk a long document 3 ways — fixed-size, recursive, semantic — and compare chunk quality.",q:"text chunking strategies RAG tutorial"},
+{d:42,w:6,p:2,t:"ChromaDB basics",a:"Set up a local ChromaDB instance, embed yesterday's chunks, and run a similarity search.",q:"ChromaDB tutorial for beginners"},
+{d:43,w:6,p:2,t:"Pinecone basics",a:"Create a Pinecone index in the cloud and upsert the same chunks you used with ChromaDB.",q:"Pinecone vector database tutorial"},
+{d:44,w:6,p:2,t:"Metadata filtering",a:"Run a vector search filtered by a metadata field, like document date or category.",q:"vector database metadata filtering tutorial"},
+// Week 7
+{d:45,w:7,p:2,t:"LangChain Expression Language (LCEL)",a:"Build your first LCEL chain: prompt → model → output parser.",q:"LangChain LCEL tutorial"},
+{d:46,w:7,p:2,t:"Chaining prompts & parsers",a:"Chain two prompts together so the output of one feeds the input of the next.",q:"LangChain chaining prompts tutorial"},
+{d:47,w:7,p:2,t:"Retrievers in LangChain",a:"Wire your ChromaDB store into a LangChain retriever and ask it a real question.",q:"LangChain retriever tutorial"},
+{d:48,w:7,p:2,t:"Conversation memory",a:"Add memory to a chain so it remembers the last 3 turns of a conversation.",q:"LangChain conversation memory tutorial"},
+{d:49,w:7,p:2,t:"Contextual compression & parent-document retrieval",a:"Add contextual compression to your retriever and compare prompt size before and after.",q:"LangChain contextual compression retriever tutorial"},
+{d:50,w:7,p:2,t:"Self-query & query rewriting",a:"Let the LLM rewrite a vague user question into a precise retrieval query before searching.",q:"LangChain self query retriever tutorial"},
+{d:51,w:7,p:2,t:"Hybrid routing",a:"Build a router that sends a question to either your vector store or a SQL table depending on intent.",q:"LangChain router chain tutorial"},
+// Week 8
+{d:52,w:8,p:2,t:"Wrapping RAG in FastAPI",a:"Expose your LangChain RAG chain as a POST /ask endpoint in FastAPI.",q:"LangChain FastAPI RAG endpoint tutorial"},
+{d:53,w:8,p:2,t:"Background ingestion pipeline",a:"Add a background task that auto-chunks and embeds any file uploaded to your API.",q:"FastAPI background task file ingestion tutorial"},
+{d:54,w:8,p:2,t:"Guardrails — toxicity & PII filters",a:"Add a basic PII redaction step before storing or logging any user text.",q:"PII redaction guardrails LLM tutorial"},
+{d:55,w:8,p:2,t:"Evaluating RAG with Ragas",a:"Install Ragas and score one of your RAG answers for faithfulness and relevance.",q:"Ragas RAG evaluation tutorial"},
+{d:56,w:8,p:2,t:"Generating eval datasets",a:"Auto-generate 10 question-answer pairs from your source documents as a test set.",q:"generate synthetic QA dataset RAG tutorial"},
+{d:57,w:8,p:2,t:"Running eval sweeps",a:"Run your Ragas eval set against your pipeline and log the scores to a CSV.",q:"Ragas evaluation pipeline tutorial"},
+{d:58,w:8,p:2,t:"Automated accuracy alerts",a:"Write a script that flags any answer scoring below a threshold and prints a warning.",q:"LLM evaluation monitoring tutorial"},
+{d:59,w:8,p:2,t:"Full-stack docker-compose",a:"Add ChromaDB/Postgres, your FastAPI app, and any workers into one docker-compose.yml.",q:"docker compose multi service tutorial"},
+{d:60,w:8,p:2,milestone:true,t:"Milestone 2 — Document Intelligence & RAG System",a:"Ship a RAG API that ingests PDFs, stores embeddings in Pinecone, and runs Ragas evaluation. Push it to GitHub with a clear README.",q:"build RAG document search project tutorial"},
+
+// Phase 3 — Week 9
+{d:61,w:9,p:3,t:"Agent fundamentals — ReAct & tool use",a:"Sketch a simple agent loop on paper before you touch any framework code.",q:"ReAct agents tool use explained"},
+{d:62,w:9,p:3,t:"LangGraph — nodes & edges",a:"Draw a simple 3-node graph on paper, then recreate it in LangGraph.",q:"LangGraph tutorial nodes edges"},
+{d:63,w:9,p:3,t:"Single-agent tool use",a:"Connect an LLM to one real tool — web search or a calculator function — via an agent loop.",q:"LangChain agent tool calling tutorial"},
+{d:64,w:9,p:3,t:"Supervisor + worker agents",a:"Build a supervisor agent that delegates a task to two worker agents and merges their results.",q:"LangGraph multi agent supervisor tutorial"},
+{d:65,w:9,p:3,t:"Checkpointers & state persistence",a:"Add a checkpointer so your agent can pause, save state, and resume later.",q:"LangGraph checkpointer state persistence tutorial"},
+{d:66,w:9,p:3,t:"Human-in-the-loop approval",a:"Make your agent pause and wait for a manual 'yes' before running one sensitive tool.",q:"LangGraph human in the loop tutorial"},
+{d:67,w:9,p:3,t:"Profiling & loop safety",a:"Add a max-iteration guard so your agent can never loop forever.",q:"LangGraph debugging infinite loop prevention"},
+// Week 10
+{d:68,w:10,p:3,t:"CrewAI basics",a:"Rebuild one of your LangGraph agents using CrewAI's role-based syntax and compare the two.",q:"CrewAI tutorial for beginners"},
+{d:69,w:10,p:3,t:"Agents behind FastAPI",a:"Expose your agent system as a FastAPI endpoint that streams its progress back to the client.",q:"LangGraph FastAPI integration tutorial"},
+{d:70,w:10,p:3,t:"Debugging with LangSmith",a:"Trace one full agent run in LangSmith and identify which step used the most tokens.",q:"LangSmith tracing tutorial"},
+{d:71,w:10,p:3,t:"Caching LLM responses",a:"Add a Redis or disk-based cache so identical prompts don't trigger a new API call.",q:"cache LLM responses Redis tutorial"},
+{d:72,w:10,p:3,t:"Securing agent tools",a:"Restrict one of your agent's database tools to read-only access.",q:"securing AI agent tools best practices"},
+{d:73,w:10,p:3,t:"Concurrency profiling",a:"Load-test your agent system with 10 simultaneous requests and note where it slows down.",q:"Python concurrency testing tutorial"},
+{d:74,w:10,p:3,milestone:true,t:"Milestone 3 — Market Research Agent",a:"Ship a multi-agent system that searches the web, analyzes data, and generates a PDF report. Push it to GitHub.",q:"build multi agent research assistant project"},
+// Week 11
+{d:75,w:11,p:3,t:"Cloud IAM basics",a:"Create an AWS or GCP account and set up an IAM role with least-privilege permissions.",q:"AWS IAM roles tutorial for beginners"},
+{d:76,w:11,p:3,t:"AWS Bedrock via Boto3",a:"Call a model on AWS Bedrock from Python using boto3.",q:"AWS Bedrock Boto3 tutorial"},
+{d:77,w:11,p:3,t:"Deploying to the cloud",a:"Deploy your containerized API to AWS ECS or GCP Cloud Run.",q:"deploy Docker container AWS ECS tutorial"},
+{d:78,w:11,p:3,t:"Monitoring & alerts",a:"Set up basic logging and a latency alert for your deployed API.",q:"cloud application monitoring logging tutorial"},
+{d:79,w:11,p:3,t:"CI/CD with GitHub Actions",a:"Write a GitHub Actions workflow that runs your tests on every push.",q:"GitHub Actions CI CD Python tutorial"},
+{d:80,w:11,p:3,t:"Load testing with Locust",a:"Run a Locust load test against your deployed API and note its breaking point.",q:"Locust load testing tutorial"},
+{d:81,w:11,p:3,t:"Repo cleanup",a:"Go through your 3 milestone projects and update outdated dependencies and stray environment variables.",q:"clean up GitHub repository best practices"},
+// Week 12
+{d:82,w:12,p:3,t:"README & architecture diagrams",a:"Write a proper README with an architecture diagram for each of your 3 milestone projects.",q:"how to write a great README tutorial"},
+{d:83,w:12,p:3,t:"Record project walkthroughs",a:"Record a 2-minute video walkthrough of each project and pin them to your GitHub profile.",q:"how to record a project demo video"},
+{d:84,w:12,p:3,t:"Resume & LinkedIn optimization",a:"Rewrite your resume and LinkedIn headline to explicitly name FastAPI, RAG, LangGraph, and Docker.",q:"optimize LinkedIn profile for tech jobs"},
+{d:85,w:12,p:3,t:"Target company list",a:"List 40 mid-sized product companies and AI consultancies in Bengaluru, Pune, and Hyderabad you'll apply to.",q:"how to find startup jobs India"},
+{d:86,w:12,p:3,t:"Outreach to engineering managers",a:"Message 10 engineering managers or AI leads on LinkedIn with a 2-sentence summary of your work.",q:"cold outreach LinkedIn engineering managers tips"},
+{d:87,w:12,p:3,t:"Interview practice — system design & Python",a:"Do one mock system-design question out loud — e.g. 'design a RAG-based support bot'.",q:"AI system design interview questions"},
+{d:88,w:12,p:3,t:"Apply to open roles",a:"Apply to at least 10 relevant postings on Naukri, LinkedIn, and Instahyre today.",q:"how to apply for jobs effectively"},
+{d:89,w:12,p:3,t:"Mock interviews",a:"Run a full mock interview with a friend covering your project architecture and decisions.",q:"mock technical interview practice tips"},
+{d:90,w:12,p:3,milestone:true,t:"Launch",a:"Follow up on every application you've sent, keep refining your repos, and schedule your first interviews.",q:"how to follow up after job application"},
+];
+
+let state = {}; // {day: true/false, ...}
+let activeTab = 'all';
+
+async function loadState(){
+  if(USE_SUPABASE){
+    try{
+      const { data, error } = await sb.from('roadmap_progress').select('day, done');
+      if(error) throw error;
+      state = {};
+      (data || []).forEach(row => { state[row.day] = row.done; });
+      showBanner(true, "Synced with Supabase — progress follows you across devices.");
+    }catch(e){
+      console.error('Supabase load failed', e);
+      showBanner(false, "Couldn't reach Supabase (check URL/key + table setup). Falling back to this browser only.");
+      loadLocal();
+    }
+  } else {
+    loadLocal();
+    showBanner(false, "Not connected to Supabase yet — progress is saved to this browser only.");
+  }
+  render();
+}
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(LOCAL_KEY);
+    state = raw ? JSON.parse(raw) : {};
+  }catch(e){ state = {}; }
+}
+
+async function saveState(day, done){
+  if(USE_SUPABASE){
+    try{
+      const { error } = await sb.from('roadmap_progress').upsert({
+        day: String(day), done, updated_at: new Date().toISOString()
+      });
+      if(error) throw error;
+    }catch(e){
+      console.error('Supabase save failed', e);
+      showBanner(false, "Save to Supabase failed — check your table/policies. Saved locally instead.");
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+    }
+  } else {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+  }
+}
+
+function showBanner(ok, msg){
+  const el = document.getElementById('syncBanner');
+  el.style.display = 'block';
+  el.innerHTML = `<div class="banner ${ok?'ok':''}">${msg}</div>`;
+}
+
+function toggleDay(d){
+  state[d] = !state[d];
+  saveState(d, state[d]);
+  render();
+}
+
+function ytUrl(q){
+  return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+}
+
+function buildTabs(){
+  const tabs = document.getElementById('tabs');
+  const defs = [
+    {k:'all', label:'All days', c:'var(--text-faint)'},
+    {k:'0', label:'Prep', c:'var(--p0)'},
+    {k:'1', label:'Phase 1', c:'var(--p1)'},
+    {k:'2', label:'Phase 2', c:'var(--p2)'},
+    {k:'3', label:'Phase 3', c:'var(--p3)'},
+  ];
+  tabs.innerHTML = defs.map(t=>
+    `<button class="tab${activeTab===t.k?' active':''}" style="--tab-c:${t.c}" data-tab="${t.k}">${t.label}</button>`
+  ).join('');
+  tabs.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ activeTab = btn.dataset.tab; render(); });
+  });
+}
+
+function render(){
+  buildTabs();
+  const content = document.getElementById('content');
+  const filtered = activeTab==='all' ? DAYS : DAYS.filter(x=>String(x.p)===activeTab);
+
+  const weeks = {};
+  filtered.forEach(day=>{
+    if(!weeks[day.w]) weeks[day.w] = [];
+    weeks[day.w].push(day);
+  });
+
+  let html = '';
+  Object.keys(weeks).sort((a,b)=>a-b).forEach(w=>{
+    const label = (w === "0" || w === 0) ? "Prep — before Week 1" : `Week ${w}`;
+    html += `<div class="week-block">
+      <div class="week-head"><span>${label}</span><div class="dash"></div></div>`;
+    weeks[w].forEach(day=>{
+      const done = !!state[day.d];
+      const color = `var(--p${day.p})`;
+      const tag = typeof day.d === 'number' ? 'd'+String(day.d).padStart(2,'0') : day.d;
+      html += `
+      <details class="day ${done?'done':''} ${day.milestone?'milestone':''}" style="--phase-c:${color}">
+        <summary class="day-sum">
+          <span class="chk ${done?'checked':''}" data-day="${day.d}">${done?'✓':''}</span>
+          <span class="day-tag">${tag}</span>
+          <span class="day-title">${day.t}</span>
+          <span class="caret">▸</span>
+        </summary>
+        <div class="day-body">
+          <div>
+            <div class="block-label">Do today</div>
+            <div class="action-text">${day.a}</div>
+          </div>
+          <a class="vid-link" href="${ytUrl(day.q)}" target="_blank" rel="noopener">▶ Search: ${day.q}</a>
+        </div>
+      </details>`;
+    });
+    html += `</div>`;
+  });
+
+  content.innerHTML = html;
+
+  content.querySelectorAll('.chk').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      toggleDay(el.dataset.day);
+    });
+  });
+  content.querySelectorAll('summary.day-sum').forEach(s=>{
+    s.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('chk')) e.preventDefault();
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress(){
+  const doneAll = DAYS.filter(d=>state[d.d]).length;
+  document.getElementById('doneCount').textContent = doneAll;
+  document.getElementById('totalCount').textContent = DAYS.length;
+  [1,2,3].forEach(p=>{
+    const total = DAYS.filter(d=>d.p===p).length;
+    const done = DAYS.filter(d=>d.p===p && state[d.d]).length;
+    const pct = total ? Math.round((done/total)*100) : 0;
+    document.getElementById('fill'+p).style.width = pct + '%';
+  });
+}
+
+loadState();
+</script>
+</body>
+</html>
